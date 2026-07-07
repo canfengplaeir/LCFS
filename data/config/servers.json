@@ -1,0 +1,12 @@
+[
+  {
+    "id": "606824df-f444-4cce-b245-bdc0cea36fe6",
+    "name": "Test",
+    "server_address": "127.0.0.1:25565",
+    "git_url": "https://github.com/test/repo.git",
+    "qq_group": "123456",
+    "description": "demo",
+    "created_at": 1783392747,
+    "updated_at": 1783392747
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "game_dir": "C:\\Users\\hdmm4\\Documents\\trae_projects\\LCFS\\data\\game",
+  "assets_dir": "C:\\Users\\hdmm4\\Documents\\trae_projects\\LCFS\\data\\assets",
+  "versions_dir": "C:\\Users\\hdmm4\\Documents\\trae_projects\\LCFS\\data\\versions",
+  "natives_dir": "C:\\Users\\hdmm4\\Documents\\trae_projects\\LCFS\\data\\natives",
+  "java_path": null,
+  "max_memory": "4G",
+  "min_memory": "2G",
+  "git_repo_url": "https://github.com/example/minecraft-server.git",
+  "web_port": 8080
+}

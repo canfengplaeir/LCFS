@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LCFS Minecraft Launcher</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- ===================== LOGIN ===================== -->
+    <div class="login-wrap" id="login-section">
+        <div class="login-card">
+            <div class="logo">
+                <div class="logo-mark">⛏️</div>
+                <h1>LCFS Launcher</h1>
+                <p>Minecraft 启动器</p>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" id="tab-offline">离线登录</div>
+                <div class="tab" id="tab-thirdparty">第三方登录</div>
+            </div>
+
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" class="form-control" id="username" placeholder="输入用户名">
+            </div>
+
+            <div id="password-group" class="form-group hidden">
+                <label>密码</label>
+                <input type="password" class="form-control" id="password" placeholder="输入密码">
+            </div>
+
+            <div id="auth-server-group" class="form-group hidden">
+                <label>认证服务器 URL <span class="tooltip" data-tooltip="例如: https://auth.example.com/api/yggdrasil">?</span></label>
+                <input type="text" class="form-control" id="auth-server" value="https://littleskin.cn/api/yggdrasil" placeholder="https://littleskin.cn/api/yggdrasil">
+            </div>
+
+            <button class="btn btn-primary btn-block" id="login-btn">登录</button>
+            <div id="login-status" class="status hidden"></div>
+
+            <div class="login-saved" id="login-saved-section" style="display:none">
+                <div class="login-saved-head">
+                    <span>已有账户快捷登录</span>
+                </div>
+                <div class="login-saved-row">
+                    <div class="login-drop" id="login-saved-drop">
+                        <button class="login-drop-btn" id="login-saved-btn">
+                            <span class="login-drop-txt">请选择账户</span>
+                            <span class="login-drop-arr">▾</span>
+                        </button>
+                        <div class="login-drop-menu" id="login-saved-menu"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== MAIN APP ===================== -->
+    <div class="app hidden" id="main-section">
+        <aside class="sidebar">
+            <div class="side-brand">
+                <div class="logo-mark">⛏️</div>
+                <div><b>LCFS</b><span>启动器</span></div>
+            </div>
+
+            <div class="side-user">
+                <div class="avatar-box" id="side-avatar"></div>
+                <div class="meta">
+                    <b id="side-name">用户名</b>
+                    <span id="side-type">登录类型</span>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <div class="nav-item active" data-view="account">
+                    <span class="ico">🔐</span><span class="label-txt">账户</span>
+                </div>
+                <div class="nav-item" data-view="system">
+                    <span class="ico">💻</span><span class="label-txt">系统信息</span>
+                </div>
+                <div class="nav-item" data-view="servers">
+                    <span class="ico">🖥️</span><span class="label-txt">服务器</span>
+                </div>
+                <div class="nav-item" data-view="launch">
+                    <span class="ico">🚀</span><span class="label-txt">启动游戏</span>
+                </div>
+                <div class="nav-item" data-view="logs">
+                    <span class="ico">📜</span><span class="label-txt">游戏日志</span>
+                </div>
+                <div class="nav-item" data-view="config">
+                    <span class="ico">⚙️</span><span class="label-txt">配置</span>
+                </div>
+            </nav>
+
+            <div class="side-foot">
+                <button class="btn btn-secondary btn-block" id="sidebar-logout">退出登录</button>
+            </div>
+        </aside>
+
+        <main class="content">
+            <!-- Account -->
+            <section class="view" id="view-account">
+                <div class="card">
+                    <div class="card-head"><h2>账户管理</h2></div>
+                    <div class="user-info">
+                        <div class="avatar-box" id="avatar"></div>
+                        <div class="user-details">
+                            <h3 id="user-name">用户名</h3>
+                            <p id="user-type">登录类型</p>
+                        </div>
+                    </div>
+                    <div id="saved-users-list"></div>
+                </div>
+            </section>
+
+            <!-- System -->
+            <section class="view hidden" id="view-system">
+                <div class="card">
+                    <div class="card-head"><h2>系统信息</h2></div>
+                    <div class="sys-grid" id="system-info-content">
+                        <div class="info-item">
+                            <div class="label">Java 版本</div>
+                            <div class="value" id="java-version">检测中...</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="label">Java 路径</div>
+                            <div class="value" id="java-path">检测中...</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="label">操作系统</div>
+                            <div class="value" id="os-name">检测中...</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="label">可用内存</div>
+                            <div class="value" id="available-memory">检测中...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Servers -->
+            <section class="view hidden" id="view-servers">
+                <div class="card">
+                    <div class="card-head">
+                        <h2>服务器管理</h2>
+                        <div class="card-head-actions">
+                            <button class="btn btn-sm btn-secondary" id="svr-import-trigger">导入</button>
+                            <button class="btn btn-sm btn-secondary" id="svr-export-btn">导出选中</button>
+                            <button class="btn btn-sm btn-danger" id="svr-batch-delete">删除选中</button>
+                            <button class="btn btn-sm btn-primary" id="svr-add-btn">添加服务器</button>
+                        </div>
+                        <input type="file" id="server-import-file" accept=".json" style="display:none">
+                    </div>
+                    <div id="svr-select-all-row" class="svr-select-all" style="display:none">
+                        <label class="svr-check"><input type="checkbox" id="svr-select-all"><b>全选</b></label>
+                    </div>
+                    <div id="servers-empty" style="display:none">
+                        <div class="empty-state">暂无服务器，点击「添加服务器」开始</div>
+                    </div>
+                    <div class="svr-list" id="servers-list"></div>
+
+                    <!-- 添加/编辑表单 -->
+                    <div class="svr-form" id="svr-form" style="display:none">
+                        <div class="svr-form-divider"></div>
+                        <h3 id="svr-form-title">添加服务器</h3>
+                        <div class="form-group">
+                            <label>服务器名称 *</label>
+                            <input type="text" class="form-control" id="svr-name" placeholder="例如：我的世界服务器">
+                        </div>
+                        <div class="form-group">
+                            <label>服务器地址 *</label>
+                            <input type="text" class="form-control" id="svr-address" placeholder="例如：play.example.com:25565">
+                        </div>
+                        <div class="form-group">
+                            <label>Git 仓库地址 *</label>
+                            <input type="text" class="form-control" id="svr-git-url" placeholder="https://github.com/...">
+                        </div>
+                        <div class="form-group">
+                            <label>QQ 群 <span class="hint">群号或完整链接</span></label>
+                            <input type="text" class="form-control" id="svr-qq" placeholder="例如：123456789">
+                        </div>
+                        <div class="form-group">
+                            <label>备注说明</label>
+                            <textarea class="form-control" id="svr-desc" placeholder="其他说明信息..."></textarea>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" id="svr-form-submit">保存</button>
+                            <button class="btn btn-secondary" id="svr-form-cancel">取消</button>
+                        </div>
+                        <div id="svr-form-status" class="status hidden"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Launch -->
+            <section class="view hidden" id="view-launch">
+                <div class="card">
+                    <div class="card-head"><h2>启动游戏</h2></div>
+                    <div class="form-group">
+                        <label>选择服务器</label>
+                        <select class="form-control" id="launch-server">
+                            <option value="">-- 请先添加服务器 --</option>
+                        </select>
+                    </div>
+                    <div class="launch-preview hidden" id="launch-preview"></div>
+                    <div class="launch-params">
+                        <div class="form-group">
+                            <label>最大内存</label>
+                            <input type="text" class="form-control" id="max-memory" value="4G">
+                        </div>
+                        <div class="form-group">
+                            <label>最小内存</label>
+                            <input type="text" class="form-control" id="min-memory" value="2G">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="check-row">
+                            <input type="checkbox" id="fullscreen"> 全屏启动
+                        </label>
+                    </div>
+                    <button class="btn btn-primary btn-block" id="launch-btn">启动游戏</button>
+                    <div id="launch-status" class="status hidden"></div>
+                </div>
+            </section>
+
+            <!-- Logs -->
+            <section class="view hidden" id="view-logs">
+                <div class="card">
+                    <div class="card-head">
+                        <h2>游戏日志</h2>
+                        <button class="btn btn-secondary btn-sm" id="refresh-logs-btn">刷新日志</button>
+                    </div>
+                    <div class="game-log" id="game-log"></div>
+                </div>
+            </section>
+
+            <!-- Config -->
+            <section class="view hidden" id="view-config">
+                <div class="card">
+                    <div class="card-head"><h2>配置</h2></div>
+                    <div class="form-group">
+                        <label>Java 路径 <span class="tooltip" data-tooltip="留空自动检测">?</span></label>
+                        <input type="text" class="form-control" id="config-java-path" placeholder="留空自动检测">
+                    </div>
+                    <button class="btn btn-secondary btn-block" id="save-config-btn">保存配置</button>
+                    <div id="config-status" class="status hidden"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+
+    <!-- ===================== MODAL ===================== -->
+    <div class="modal-overlay hidden" id="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-head">
+                <b id="modal-title">提示</b>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-foot" id="modal-foot">
+                <button class="btn btn-secondary btn-sm" id="modal-cancel">取消</button>
+                <button class="btn btn-primary btn-sm" id="modal-confirm">确认</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
